@@ -90,6 +90,7 @@ const gc = require('./gc');
 const shutdown = require('./shutdown');
 const pubsubService = require('./pubsubRabbitMQ');
 const wopiClient = require('./wopiClient');
+const hearthBin = require('./hearthBin');
 const queueService = require('./../../Common/sources/taskqueueRabbitMQ');
 const operationContext = require('./../../Common/sources/operationContext');
 const tenantManager = require('./../../Common/sources/tenantManager');
@@ -3038,6 +3039,8 @@ exports.install = function (server, app, callbackFunction) {
 
     //TODO: Do authorization etc. check md5 or query db
     ctx.logger.debug('auth time: %d', data.time);
+    // Hearth: the editor takes Editor.bin with documentOpen (hearthBin.js).
+    conn.hearthBin = hearthBin.wants(data);
     if (data.token && data.user) {
       // only taken from a validated token, never from the client message
       delete data.referenceData;

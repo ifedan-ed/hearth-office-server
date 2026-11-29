@@ -39,6 +39,7 @@ const taskResult = require('./taskresult');
 const newFileTemplateUtils = require('./newFileTemplateUtils');
 const wopiUtils = require('./wopiUtils');
 const wopiClient = require('./wopiClient');
+const hearthBin = require('./hearthBin');
 const utils = require('./../../Common/sources/utils');
 const {consumeSavedState} = require('./savedState');
 const constants = require('./../../Common/sources/constants');
@@ -2629,7 +2630,10 @@ exports.openDocument = function (ctx, conn, cmd, opt_upsertRes, opt_bIsRestore) 
     } finally {
       if (outputData?.getStatus()) {
         ctx.logger.debug('Response command: %s', JSON.stringify(outputData));
-        docsCoServer.sendData(ctx, conn, new OutputDataWrap('documentOpen', outputData));
+        const wrap = new OutputDataWrap('documentOpen', outputData);
+        // Hearth: Editor.bin in the message for an editor that asked (hearthBin.js).
+        yield hearthBin.attach(ctx, conn, cmd, outputData, wrap);
+        docsCoServer.sendData(ctx, conn, wrap);
       }
       ctx.logger.debug('End command');
     }
